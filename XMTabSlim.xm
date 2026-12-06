@@ -67,7 +67,7 @@ static void XMTSCollectLabelTexts(UIView *v, NSMutableArray<NSString *> *out, NS
 static BOOL XMTSButtonIsBanned(UIView *btn) {
     NSString *dress = nil;
     @try { dress = [btn valueForKey:@"dressText"]; } @catch (__unused id e) {}
-    if ([dress isKindOfString:@"刷刷"] || [dress containsString:@"刷刷"] || [dress containsString:@"会员"]) return YES;
+    if ([dress isEqualToString:@"刷刷"] || [dress containsString:@"刷刷"] || [dress containsString:@"会员"]) return YES;
     NSMutableArray<NSString *> *texts = [NSMutableArray array];
     XMTSCollectLabelTexts(btn, texts, 0);
     for (NSString *t in texts) {
