@@ -1,0 +1,58 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      THEOS: ${{ github.workspace }}/.toolchain/theos
+      THEOS_REV: 958fea4f779943505b15b93c88bb4db8d97b346d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Cache Theos
+        id: theos
+        uses: actions/cache@v4
+        with:
+          path: .toolchain/theos
+          key: theos-${{ runner.os }}-${{ runner.arch }}-${{ env.THEOS_REV }}
+
+      - name: Get Theos
+        if: steps.theos.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: roothide/theos
+          ref: ${{ env.THEOS_REV }}
+          path: .toolchain/theos
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Build dylib
+        run: |
+          xcodebuild -version
+          make -j"$(sysctl -n hw.ncpu)" TARGET_CODESIGN=codesign TARGET_CODESIGN_FLAGS="-s -"
+          ls -la packages/
+          xcrun lipo packages/XMTabSlim-*.dylib -verify_arch arm64
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: XMTabSlim-dylib
+          path: packages/*.dylib
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: packages/*.dylib
