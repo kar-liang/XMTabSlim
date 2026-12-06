@@ -1,0 +1,9 @@
+Package: com.karliang.xmtabslim
+Name: XMTabSlim
+Version: 1.0
+Architecture: iphoneos-arm
+Description: 喜马拉雅底栏精简：去掉刷刷和会员 tab，只留首页/播放/我的。注入脱壳 IPA 用。
+Maintainer: kar-liang
+Author: kar-liang
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 15.0)
