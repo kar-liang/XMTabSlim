@@ -237,4 +237,3 @@ static void XMTSShowToast(void) {
         });
     }
 }
-}
